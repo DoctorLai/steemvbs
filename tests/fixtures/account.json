@@ -1,0 +1,23 @@
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": [
+    {
+      "id": 7,
+      "name": "alice",
+      "reputation": "95832978796820",
+      "recovery_account": "steem",
+      "balance": "12.345 STEEM",
+      "sbd_balance": "6.789 SBD",
+      "savings_balance": "1.000 STEEM",
+      "savings_sbd_balance": "2.500 SBD",
+      "voting_power": 10000,
+      "last_vote_time": "2000-01-01T00:00:00",
+      "vesting_shares": "100.000000 VESTS",
+      "delegated_vesting_shares": "10.000000 VESTS",
+      "received_vesting_shares": "30.000000 VESTS",
+      "json_metadata": "{\"profile\":{\"about\":\"Fixture profile\"}}",
+      "witness_votes": ["witness-one", "witness-two"]
+    }
+  ]
+}

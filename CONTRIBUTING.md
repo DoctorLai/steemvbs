@@ -1,0 +1,62 @@
+# Contributing
+
+SteemVBS runs under Windows Script Host. JavaScript is used only for development tooling.
+
+## Setup
+
+Use Windows with `cscript.exe`, the VBScript optional feature, and MSXML available. VBScript is deprecated by Microsoft and may be disabled or absent on newer Windows installations; follow your administrator's policy when enabling it. Node.js 22.20.0 or newer and npm are required for development, but not for running the library. CI checks the JavaScript tooling on Node 22 and 24 and runs the native tests on Windows Server 2022.
+
+```shell
+npm ci --ignore-scripts
+npm run check
+```
+
+`.nvmrc` selects Node 22. WSL also works when Windows interoperability exposes `cscript.exe` and the Windows VBScript feature is installed. Other Linux and macOS environments can run `npm run test:tooling`, lint, formatting, and builds; native test commands fail explicitly without Windows Script Host.
+
+## Commands
+
+| Command                    | Behavior                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm run format`           | Formats Markdown, JSON, YAML, and JavaScript tooling with Prettier                                                 |
+| `npm run format:check`     | Checks those files without modifying them                                                                          |
+| `npm run lint`             | Runs ESLint and checks library `Option Explicit` declarations and WSF source paths                                 |
+| `npm test`                 | Runs tooling tests and deterministic native VBScript tests                                                         |
+| `npm run coverage`         | Runs tooling and native tests; requires at least 80% VBScript procedure coverage overall and in each measured file |
+| `npm run test:integration` | Runs the original tests against `api.steemit.com` and SteemDB                                                      |
+| `npm run build`            | Creates `dist/steemvbs-<version>.zip`                                                                              |
+| `npm run check`            | Runs formatting checks, lint, offline tests with coverage, and the ZIP build                                       |
+| `npm run ci`               | Alias for `npm run check`                                                                                          |
+| `npm run badges`           | Fetches GitHub language byte totals and writes `.badges/javascript.json`                                           |
+
+Prettier does not reformat VBScript or WSF files. Preserve the existing VBScript style: tabs, except four spaces in the vendored `lib/vbsjson.vbs`. Keep executable scripts ASCII-compatible, and use JSON Unicode escapes or `ChrW` where needed. `.gitattributes` selects CRLF for Windows scripts and LF for tooling and documentation.
+
+## Tests and coverage
+
+Add native regression tests under `tests/unit/` using the assertions in `lib/vbs_unit.vbs`: `Assert`, `AssertTrue`, `AssertFalse`, `AssertNull`, `AssertNotNull`, `AssertEqual`, `AssertNotEqual`, `AssertEqualFloat`, and `AssertNotEqualFloat`. Assertions fail on `Null` and `Empty`, so a failed network call cannot pass silently. `support.vbs` provides a synchronous fake HTTP transport with method-keyed `Responses` and queued `Pages`, a UTC clock for time-dependent tests, and `ReadFixture` for `tests/fixtures/`, which contains synthetic account data. Never use real credentials or depend on account balances, votes, or follower counts in offline tests.
+
+Each test file runs in its own Windows Script Host job and must reach its end; a test that calls `WScript.Quit` fails. Tests that call `SetLocale`, for example to check decimal-comma parsing, must restore the previous locale.
+
+The default suite also reuses the original offline validation, reputation, password-shape, and permlink tests. The network tests in `tests/` are opt-in. They check durable properties, such as follower lists matching follower counts, rather than account state from 2018. Include the method name and `GetError` in assertion messages, as the existing live tests do, so a failure shows the node's error. `run_tests.cmd` runs them without Node and stops on the first failure, and `cscript.exe //nologo tests.wsf tests\test_chain.vbs` runs one. Node errors and chain changes can still make them fail.
+
+Coverage instruments the entry of each Function, Sub, and Property accessor in `lib/steem.vbs`, `lib/utility.vbs`, `lib/formatter.vbs`, and `lib/vbsjson.vbs`. It measures procedure execution, not line, statement, or branch coverage. Test assertions and the script-loading helper are excluded. Keep each procedure declaration on one line; the instrumentation rejects declarations continued with `_`. Both the instrumented and uninstrumented suites should pass when changing the runner or library.
+
+Generated files live under `coverage/`; they are not committed or uploaded as workflow artifacts. CI adds the report to the job summary and updates one bot comment on same-repository pull requests. Fork and Dependabot pull requests receive the job summary only, because their tokens cannot write comments. Do not introduce `pull_request_target` execution of contributor code to bypass this restriction.
+
+## Changes and releases
+
+- Preserve existing method names, including the compatibility alias `GetDynamicGlobalPeroperties`.
+- Keep live service requests synchronous. Surface request failures through `GetError`; never substitute successful-looking account data.
+- Parse chain amounts and JSON numbers without locale-dependent conversion; use the existing `ToNumber`, `AssetAmount`, or public `ParseAmount` helpers.
+- Validate RPC result shapes with `ResultObject` or `ResultArray` so malformed responses return `Nothing` or `Null` with a `GetError` message instead of raising a runtime error.
+- Document new public methods in the README API reference and add an offline test and a live integration test.
+- Add regression tests for behavior, not constants or trivial accessors.
+- Keep `package.json` and the `Version` constant in `lib/steem.vbs` synchronized when changing the version; the build fails if they differ. Update the version and date in `README.md` and `CHANGELOG.md` too.
+- Record user-visible changes in `CHANGELOG.md`. Do not modify the license or remove the JSON parser's author attribution.
+
+The ZIP is a runtime source distribution containing the library, examples, and documentation. The npm package is private and is not published. Clone the repository for the development tooling and tests.
+
+The language badge workflow writes generated JSON to the `badges` branch, never `main`. The first run on `main` creates that branch, so the JavaScript-percentage badge is unavailable until it finishes. GitHub Actions needs permission to write that branch.
+
+## Reporting problems
+
+Use [GitHub issues](https://github.com/doctorlai/steemvbs/issues) for reproducible bugs and focused feature requests. Follow [SECURITY.md](SECURITY.md) for private security reports and [SUPPORT.md](SUPPORT.md) for usage questions.

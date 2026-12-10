@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+dist/
+.badges/
+.steemvbs-tmp-*/
+*.vbs
+/.github/FUNDING.yml
+*.wsf
+*.cmd
+LICENSE

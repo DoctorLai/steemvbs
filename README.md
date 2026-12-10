@@ -1,304 +1,277 @@
-# steemvbs
-SteemVBS is the first Steem Library written in VBScript. Yes, it is VBScript. ;)
+# SteemVBS
 
-# Examples
-Class `Steem` is declared in `lib\steem.vbs` and you can do something like this
+[![CI](https://github.com/doctorlai/steemvbs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doctorlai/steemvbs/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fsteemvbs%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&logo=node.js&color=339933)](package.json)
+[![License](https://img.shields.io/github/license/doctorlai/steemvbs)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/stargazers)
+[![Forks](https://img.shields.io/github/forks/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/forks)
+[![Watchers](https://img.shields.io/github/watchers/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/watchers)
+[![Open issues](https://img.shields.io/github/issues/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/issues)
+[![Open PRs](https://img.shields.io/github/issues-pr/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/pulls)
+[![Last commit](https://img.shields.io/github/last-commit/doctorlai/steemvbs/main)](https://github.com/doctorlai/steemvbs/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/graphs/commit-activity)
+[![Repository size](https://img.shields.io/github/repo-size/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs)
+[![Top language](https://img.shields.io/github/languages/top/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs)
+[![JavaScript percentage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fsteemvbs%2Fbadges%2Fjavascript.json)](https://github.com/doctorlai/steemvbs/actions/workflows/badges.yml)
+[![Code style: Prettier](https://img.shields.io/badge/code_style-Prettier-f7b93e)](https://prettier.io/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[![Privacy](https://img.shields.io/badge/privacy-no_telemetry-blue)](PRIVACY.md)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/doctorlai/steemvbs)
 
-```
-Dim SteemIt
-Set SteemIt = (New Steem)("https://rpc.steemviz.com")
+A read-only Steem library written in VBScript for Windows Script Host. It reads accounts, wallets, followers, posts, blocks, and witnesses, converts between VESTS and STEEM, and estimates vote values. It cannot sign or broadcast transactions.
 
-WScript.Echo SteemIt.Node
-SteemIt.Node = "https://api.steemit.com"
-WScript.Echo SteemIt.Node
+**Version: 0.0.2 (2026-12-10).** On that date, 37 of the 38 network methods worked against `https://api.steemit.com`. The exception is `GetAccount_FollowersMVest`, whose only data source, `steemdb.com`, no longer resolves. Node.js is needed only for development tooling.
 
-Dim Account
-Set Account = SteemIt.GetAccount("justyy")
-WScript.Echo Account("voting_power")
-```
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Examples](#examples)
+- [API reference](#api-reference)
+- [Development](#development)
+- [Support and license](#support-and-license)
 
-To run the example:
+## Requirements
 
-```
-cscript.exe /Nologo steem.wsf examples\account.vbs
-```
+- Windows with `cscript.exe`, VBScript enabled, and `MSXML2.ServerXMLHTTP` available.
+- A trusted Steem RPC endpoint for network methods. The default is `https://api.steemit.com`.
+- No Node.js or npm dependencies to run the library.
 
-## Formater Reputation
-```
-Dim Format
-Set Format = New Formatter
-Const EPSILON = 1e-3
+Microsoft is deprecating VBScript, and some Windows installations disable or omit it. Follow your administrator's policy; this project does not enable it automatically.
 
-AssertEqualFloat Format.Reputation(95832978796820), 69.833, EPSILON, "Format.Reputation 95832978796820"
-```
+## Quick start
 
-## ValidateAccountName
-```
-Dim u
-Set u = New Utility
+Clone or download the repository, then run from its root:
 
-AssertEqual u.ValidateAccountName("justyy"), "", ""
-```
-
-## Get Profile String
-```
-Dim SteemIt
-Set SteemIt = New Steem
-
-WScript.Echo SteemIt.GetAccount_Profile("justyy")
+```shell
+cscript.exe //nologo steem.wsf examples\account.vbs
 ```
 
-## Get Witness Votes
-```
-Dim SteemIt
-Set SteemIt = New Steem
+Put your script in a `.vbs` file and pass it to `steem.wsf`, which loads the library:
 
-Dim Util
-Set Util = New Utility
+```vbscript
+Dim client, account
+Set client = New Steem
+Set account = client.GetAccount("justyy")
 
-Dim witness
-witness = SteemIt.GetAccount_WitnessVotes("justyy")
+If account Is Nothing Then
+    WScript.Echo client.GetError
+    WScript.Quit 1
+End If
 
-AssertTrue Util.InArray("abit", witness), "justyy should vote abit"
-```
-
-## Adding Real time Voting Power
-```
-' test GetAccount_VotingPower
-
-Dim SteemIt
-Set SteemIt = New Steem
-
-Dim vp
-vp = SteemIt.GetAccount_VotingPower("justyy")
-
-AssertTrue vp >= 60 And vp <= 100, "justyy vp should be between 60 and 100"
-
-Set SteemIt = Nothing
+WScript.Echo account("name")
+WScript.Echo client.GetAccount_Reputation("justyy")
+WScript.Echo client.GetAccount_Balance("justyy")
 ```
 
-## Adding Account Effective Steem Power
-```
-' test GetAccount_EffectiveSteemPower
+`New Steem` uses `https://api.steemit.com`. To select another node, pass its URL or assign `Node`:
 
-Dim SteemIt
-Set SteemIt = New Steem
-
-Dim esp
-esp = SteemIt.GetAccount_EffectiveSteemPower("justyy")
-
-WScript.Echo esp
-AssertTrue esp >= 20000, "justyy esp should be larger than 20000"
-
-Set SteemIt = Nothing
+```vbscript
+Dim client
+Set client = (New Steem)("https://api.steemit.com")
+' or, later:
+client.Node = "https://api.steemit.com"
 ```
 
-## Adding CreateSuggestedPassword
-```
-Dim x
-Set x = New Utility
+Network methods are synchronous, with 10-second resolve/connect timeouts and 30-second send/receive timeouts.
 
-WScript.Echo x.CreateSuggestedPassword
+Strings keep non-ASCII text, but the console can garble it, as with the Chinese text in justyy's profile. To keep such text, write it to a UTF-16 file with `CreateObject("Scripting.FileSystemObject").CreateTextFile(path, True, True)`.
 
-Set x = Nothing
-```
+## Examples
 
-## GetUrlFromCommentPermLink
-This function returns the steem post url given a comment url
+Run each script with `cscript.exe //nologo steem.wsf examples\<script>`. The account examples use justyy.
 
-```
-' Test GetUrlFromCommentPermLink
+| Script                                                    | Shows                                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| [account.vbs](examples/account.vbs)                       | Voting power, reputation, profile, follower count, and witness votes  |
+| [wallet.vbs](examples/wallet.vbs)                         | Balances, Steem Power, voting power, resource credits, and vote value |
+| [posts.vbs](examples/posts.vbs)                           | Latest posts with payouts, votes, and comment counts                  |
+| [chain.vbs](examples/chain.vbs)                           | Head block, the witness that signed it, and witness details           |
+| [dynamic_properties.vbs](examples/dynamic_properties.vbs) | A raw RPC call for the median price                                   |
 
-Dim x
-Set x = New Utility
+## API reference
 
-AssertEqual x.GetUrlFromCommentPermLink("re-tvb-re-justyy-re-tvb-45qr3w-20171011t144205534z"), "https://steemit.com/@tvb/45qr3w", ""
+Methods that return an object (`GetAccount`, `GetContent`, `GetBlock`, `GetWitness`, and `GetDynamicGlobalProperties`) return `Nothing` on failure. Other network methods return `Null`. Check `GetError` before using a failed result. It describes the first failed request and is empty after a successful request or cache hit. Objects are `Scripting.Dictionary` instances with the RPC field names, and lists are VBScript arrays.
 
-AssertEqual x.GetUrlFromCommentPermLink("re-justyy-daily-quality-cn-posts-selected-and-rewarded-promo-cn-20180520t153728557z"), "https://steemit.com/@justyy/daily-quality-cn-posts-selected-and-rewarded-promo-cn", ""
+Amounts such as `"1.234 STEEM"` are parsed with `.` decimals, whatever the Windows locale.
 
-Set x = Nothing
-```
+### Accounts
 
-## Vests to Steem Power
-```
-Dim SteemIt
-Set SteemIt = New Steem
+| Method                          | Successful result                                                       |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `GetAccount(name)`              | Account object                                                          |
+| `GetAccount_Profile(name)`      | Profile's `about` text, or an empty string                              |
+| `GetAccount_Reputation(name)`   | Reputation score, e.g. 69.833 for a raw reputation of 95832978796820    |
+| `GetAccount_Recovery(name)`     | Recovery account name                                                   |
+| `GetAccount_WitnessVotes(name)` | Array of witness account names                                          |
+| `GetAccount_VotingPower(name)`  | Voting power percentage, regenerated since the last vote, capped at 100 |
 
-WScript.Echo SteemIt.VestsToSp(1234234)
+Voting power uses the legacy `voting_power` field and regenerates 20% per day from the UTC `last_vote_time`.
 
-Set SteemIt = Nothing
-```
+### Wallet
 
-## Invalidate Cache
-```
-Dim SteemIt
-Set SteemIt = New Steem
+| Method                                    | Successful result                                                |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| `GetAccount_Balance(name)`                | Liquid STEEM                                                     |
+| `GetAccount_SbdBalance(name)`             | Liquid SBD                                                       |
+| `GetAccount_SavingsBalance(name)`         | STEEM in savings                                                 |
+| `GetAccount_SavingsSbdBalance(name)`      | SBD in savings                                                   |
+| `GetAccount_VestingShares(name)`          | Owned VESTS as a string, e.g. `"100.000000"`                     |
+| `GetAccount_DelegatedVestingShares(name)` | Delegated VESTS as a string                                      |
+| `GetAccount_ReceivedVestingShares(name)`  | Received VESTS as a string                                       |
+| `GetAccountVests(name)`                   | Owned plus received minus delegated VESTS                        |
+| `GetAccount_EffectiveSteemPower(name)`    | `GetAccountVests(name)` converted to STEEM                       |
+| `GetAccount_ResourceCredits(name)`        | Resource credit percentage, regenerated since the last RC update |
 
-' fresh
-WScript.Echo SteemIt.GetAccount_VotingPower("justyy")
-' cached
-WScript.Echo SteemIt.GetAccount_VotingPower("justyy")
-' do not use cache
-SteemIt.Cache = False
-WScript.Echo SteemIt.GetAccount_VotingPower("justyy")
+Balances and Steem Power are numbers; the three vesting-share methods keep their historical string results. Resource credits regenerate fully in five days.
 
-Set SteemIt = Nothing
-```
+### Followers
 
-## Vests
-```
-Dim SteemIt
-Set SteemIt = New Steem
+| Method                            | Successful result                                       |
+| --------------------------------- | ------------------------------------------------------- |
+| `GetAccount_Followers(name)`      | Array of all follower names                             |
+| `GetAccount_Following(name)`      | Array of all followed account names                     |
+| `GetAccount_FollowersCount(name)` | Follower count from `condenser_api.get_follow_count`    |
+| `GetAccount_FollowingCount(name)` | Following count from `condenser_api.get_follow_count`   |
+| `GetAccount_FollowersMVest(name)` | SteemDB's follower vesting total; currently unavailable |
 
-WScript.Echo SteemIt.GetAccount_VestingShares("justyy")
+The list methods read every page of 1,000 accounts from `condenser_api.get_followers` or `get_following`. Large lists are slow because the JSON parser runs in VBScript: listing justyy's 7,109 followers took 28 seconds on 2026-12-10. The count can differ from the list length by a few accounts; justyy's follower count was 7,108.
 
-Set SteemIt = Nothing
-```
+`GetAccount_FollowersMVest` queries `https://steemdb.com/api/`, not `Node`. It returns `Null`, with a DNS error in `GetError`, while `steemdb.com` does not resolve.
 
-## Delegated Vests
-```
-Dim SteemIt
-Set SteemIt = New Steem
+### Posts and votes
 
-WScript.Echo SteemIt.GetAccount_DelegatedVestingShares("justyy")
+| Method                             | Successful result                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `GetAccount_Posts(name, limit)`    | Array of the account's latest posts, newest first, without reblogs; `limit` is 1–100 |
+| `GetContent(author, permlink)`     | Post or comment object; `Nothing` if it does not exist                               |
+| `GetActiveVotes(author, permlink)` | Array of votes with `voter`, `percent`, `rshares`, and `time`                        |
 
-Set SteemIt = Nothing
-```
+Posts have fields such as `title`, `body`, `created`, `pending_payout_value`, `children` (comment count), and `active_votes`. `GetContent` also returns `net_votes`; post lists do not. Read amounts with `ParseAmount(post("pending_payout_value"))`.
 
-## Received Vests
-```
-Dim SteemIt
-Set SteemIt = New Steem
+Every post includes its votes and full body, so lists grow quickly. On 2026-12-10, 10 of justyy's posts were 116 KB and took 3 seconds to parse; 40 posts were 501 KB and took 12 seconds.
 
-WScript.Echo SteemIt.GetAccount_ReceivedVestingShares("justyy")
+### Chain and witnesses
 
-Set SteemIt = Nothing
-```
+| Method               | Successful result                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| `GetHeadBlockNumber` | Latest block number                                                                                     |
+| `GetBlock(num)`      | Block object with `witness`, `timestamp`, and `transactions`; `Nothing` if it has not been produced     |
+| `GetWitness(name)`   | Witness object with `owner`, `url`, `votes`, `running_version`, and `total_missed`; `Nothing` otherwise |
 
-## GetAccount_Recovery
-```
-Dim SteemIt
-Set SteemIt = New Steem
+Block timestamps are UTC.
 
-Dim re
-re = SteemIt.GetAccount_Recovery("justyy")
+### Conversions and vote values
 
-AssertTrue re = "steem", "justyy's account recovery is not steem."
+| Method                                  | Successful result                                       |
+| --------------------------------------- | ------------------------------------------------------- |
+| `Steem_Per_MVests`                      | STEEM per 1,000 VESTS (historical unit; see below)      |
+| `Vests_To_Steem(vests)`                 | STEEM for the given VESTS                               |
+| `Steem_To_Vests(steem)`                 | VESTS for the given STEEM                               |
+| `VestsToSp(vests)`                      | Same as `Vests_To_Steem`                                |
+| `GetRewardFund`                         | Reward balance string without ` STEEM`                  |
+| `GetRecentClaims`                       | `recent_claims` as returned by the node                 |
+| `GetMedianPrice`                        | SBD per STEEM from the median price feed                |
+| `GetAccount_UpvoteValue(name, vp, pct)` | Estimated SBD value of a vote at `vp`% power and `pct`% |
 
-Set SteemIt = Nothing
-```
+Despite its name, `Steem_Per_MVests` has always returned STEEM per 1,000 VESTS; multiply it by 1,000 for STEEM per million VESTS. The conversion methods account for this. On 2026-12-10, 1 STEEM converted to 1,605.9 VESTS.
 
-## GetAccount_Followers
-```
-Dim SteemIt
-Set SteemIt = New Steem
+`GetAccount_UpvoteValue` keeps the library's linear formula, `rshares / recent_claims * reward_balance * price`. The reward fund currently reports a `convergent_linear` author reward curve, which the formula does not apply, so treat the result as an estimate. It is not financial advice.
 
-Dim Util
-Set Util = New Utility
+### Raw RPC
 
-Dim followers
-followers = SteemIt.GetAccount_Followers("justyy")
+`GetDynamicGlobalProperties(api, params, id)` calls any RPC method and returns the whole response object. `params` can be a JSON array or object string, which is sent unchanged, or an account name, which is sent as the legacy `[[name]]` parameter. Empty parameters are omitted. The original spelling, `GetDynamicGlobalPeroperties`, remains supported.
 
-AssertTrue Util.InArray("ericet", followers), "ericet should follow justyy"
+This lists the first three accounts justyy delegates to, a call without a wrapper method:
 
-Set SteemIt = Nothing
-Set Util = Nothing
-```
-
-## GetAccount_Following
-```
-' test GetAccount_Following
-
-Dim SteemIt
-Set SteemIt = New Steem
-
-Dim Util
-Set Util = New Utility
-
-Dim followers
-followers = SteemIt.GetAccount_Following("justyy")
-
-AssertTrue Util.InArray("abit", followers), "justyy should follow abit"
-AssertTrue Util.InArray("ericet", followers), "justyy should follow ericet"
+```vbscript
+Dim client, response, delegation
+Set client = New Steem
+Set response = client.GetDynamicGlobalProperties("condenser_api.get_vesting_delegations", "[""justyy"","""",3]", 1)
+If response Is Nothing Then
+    WScript.Echo client.GetError
+Else
+    For Each delegation In response("result")
+        WScript.Echo delegation("delegatee") & ": " & client.ParseAmount(delegation("vesting_shares")) & " VESTS"
+    Next
+End If
 ```
 
-## GetAccount_FollowingCount And GetAccount_FollowersCount
-```
-Dim SteemIt
-Set SteemIt = New Steem
+Send `"{}"` for appbase `database_api` methods without parameters. When they were omitted, `api.steemit.com` rejected 7 of 80 sampled `database_api.get_dynamic_global_properties` calls with `Bad Cast`.
 
-Dim c1, c2
-c1 = SteemIt.GetAccount_FollowingCount("justyy")
-c2 = SteemIt.GetAccount_FollowersCount("justyy")
+### Client settings, caching, and errors
 
-AssertTrue c1 < c2, "GetAccount_FollowingCount < GetAccount_FollowersCount"
-AssertTrue c1 > 100, "GetAccount_FollowingCount > 100"
-AssertTrue c2 > 100, "GetAccount_FollowersCount > 100"
-```
+| Member                 | Behavior                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `(New Steem)(url)`     | Creates a client for `url`; `New Steem` uses `https://api.steemit.com`                      |
+| `Node`                 | Gets or sets the RPC endpoint; an empty string selects the default                          |
+| `Cache`                | `True` by default; `False` bypasses cache reads                                             |
+| `ClearCache`           | Clears the cached account and SteemDB responses                                             |
+| `CachedAccount`        | Cached account object, or `Nothing`                                                         |
+| `CachedAccountSteemDB` | Last raw SteemDB response, or `Null`                                                        |
+| `GetError`             | Diagnostic for the last failure, or an empty string                                         |
+| `GetVersion`           | Library version, e.g. `0.0.2`                                                               |
+| `Transport`            | Set-only; replaces MSXML with a compatible synchronous object, or `Nothing` for the default |
 
-## GetAccount_FollowersMVest
-```
-Dim SteemIt
-Set SteemIt = New Steem
+Methods that read the account object (account, balance, vesting-share, Steem Power, recovery, and reputation methods) reuse the last account response for the same account, ignoring case. Assigning `Node` or `Transport` clears the caches. Follower, resource-credit, post, chain, and conversion requests are not cached.
 
-Dim c1, c2
-c1 = SteemIt.GetAccount_FollowersMVest("justyy")
-AssertTrue c1 > 154101235.57696211338, "GetAccount_FollowersMVest > 154101235"
-```
+Failed HTTP responses report the status and the first 200 characters of the body. A transport set with `Set client.Transport = adapter` must implement `setTimeouts`, `open`, `setRequestHeader`, `send`, `status`, and `responseText`; the offline tests use one. No credentials are required by the library.
 
-## Vests and Steem Conversion: Vests_To_Steem, Steem_Per_MVests and Steem_To_Vests
-```
-Dim SteemIt
-Set SteemIt = New Steem
+### Utilities
 
-WScript.Echo SteemIt.Steem_Per_MVests
-WScript.Echo SteemIt.Vests_To_Steem(1)
-WScript.Echo SteemIt.Steem_To_Vests(1)
-```
+```vbscript
+Dim util, format, client, json, value
+Set util = New Utility
+Set format = New Formatter
+Set client = New Steem
+Set json = New VbsJson
 
-### GetRewardFund, GetMedianPrice, GetAccount_UpvoteValue
-```
-Dim SteemIt
-Set SteemIt = New Steem
+WScript.Echo util.ValidateAccountName("justyy")
+WScript.Echo format.Reputation(95832978796820)
+WScript.Echo util.GetUrlFromCommentPermLink("re-tvb-re-justyy-re-tvb-45qr3w-20171011t144205534z")
+WScript.Echo client.ParseAmount("14.161 SBD")
 
-Dim fund
-fund = SteemIt.GetRewardFund
-AssertTrue fund > 0, "Rewards Pool should be larger than zero"
-
-Dim esp
-esp = SteemIt.Vests_To_Steem(SteemIt.GetAccountVests("justyy"))
-AssertTrue esp > 1000, "justyy's ESP should be at least 1000"
-
-Dim price
-price = SteemIt.GetMedianPrice
-AssertTrue price > 0, "median price should be larger than 0"
-
-Dim upvote_value, vp, voting_weight
-vp = 100
-voting_weight = 100
-upvote_value = SteemIt.GetAccount_UpvoteValue("justyy", vp, voting_weight)
-AssertTrue upvote_value > 0.1, "full vote value should be at least $0.1"
-
-Dim current_upvote_value
-current_upvote_value = SteemIt.GetAccount_UpvoteValue("justyy", 50, 20)
-AssertEqualFloat upvote_value * 0.5 * 0.2, current_upvote_value, 0.1, "current upvote value calculation error"
-
-Set SteemIt = Nothing
+Set value = json.Decode("{""tags"":[""steem"",""vbscript""],""votes"":2}")
+WScript.Echo value("tags")(1) & " " & json.Encode(value)
 ```
 
-# Unit Tests
-Unit tests can be run via
+| Member                                          | Behavior                                                                                           |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `Utility.ValidateAccountName(name)`             | Empty for a valid account name; otherwise a validation message                                     |
+| `Utility.InArray(needle, array)`                | Whether the array contains `needle`, ignoring surrounding spaces                                   |
+| `Utility.GetUrlFromCommentPermLink(link)`       | Parent post URL for historical `re-author-...` reply permlinks; empty for other permlinks          |
+| `Utility.CreateSuggestedPassword`               | 32 random letters and digits from VBScript's non-cryptographic `Rnd`                               |
+| `Formatter.Reputation(raw)`                     | Reputation score from a raw reputation number or string                                            |
+| `Steem.ParseAmount(value)`                      | Number from `"1.234 SBD"`, a number, or an appbase asset object, independent of the Windows locale |
+| `VbsJson.Decode(text)`, `VbsJson.Encode(value)` | JSON objects become `Scripting.Dictionary` instances and arrays become VBScript arrays, and back   |
 
+**Do not use `CreateSuggestedPassword` for wallet keys or security-sensitive passwords.** It is kept for compatibility.
+
+## Development
+
+With Node.js 22.20.0 or newer and npm installed:
+
+```shell
+npm ci --ignore-scripts
+npm test
+npm run coverage
+npm run check
+npm run build
 ```
-cscript.exe /Nologo tests.wsf tests\test_account.vbs
+
+`check` runs format checks, lint, offline tests with an **80% minimum procedure coverage overall and per measured library file**, and the build. Coverage is measured in native VBScript, not inferred from JavaScript tooling tests. It does not measure line or branch coverage. Run native tests on Windows, or on WSL with working `cscript.exe` interoperability.
+
+The live tests in `tests\` call `api.steemit.com` and are not part of offline CI. Run them all with `npm run test:integration` or `run_tests.cmd`, or one at a time with `tests.wsf`, which loads the library and the assertions:
+
+```shell
+cscript.exe //nologo tests.wsf tests\test_wallet.vbs
 ```
 
-or you can call `run_tests.cmd` to run all tests in the test folder `tests`.
+`build` creates `dist/steemvbs-0.0.2.zip`, a reproducible archive of the library, examples, and documentation. CI uploads only this ZIP. Coverage appears in the job summary and, for same-repository pull requests, in a bot comment. Fork and Dependabot pull requests get the summary only.
 
-![](https://github.com/DoctorLai/steemvbs/blob/master/run_tests.jpg?raw=true)
+Full commands, coverage details, and contribution guidance are in [CONTRIBUTING.md](CONTRIBUTING.md). The JavaScript-percentage badge is generated from GitHub language byte counts and committed only to the `badges` branch after a workflow run on `main`.
 
-# Roadmap
-The features of Steem-Js and Steem-Python will be brought in. 
+## Support and license
 
-# Notice
-This library is under development. Beware.
+- [Support](SUPPORT.md) and [issue tracker](https://github.com/doctorlai/steemvbs/issues)
+- [Security](SECURITY.md) and [privacy](PRIVACY.md)
+- [Changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md)
+- [MIT license](LICENSE); the bundled JSON parser retains its original author attribution

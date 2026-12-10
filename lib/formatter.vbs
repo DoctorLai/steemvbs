@@ -6,17 +6,15 @@ Class Formatter
 
 	' Return Log() scale reputation
 	Public Function Reputation(ByVal rep)
-		Dim neg, v, reps
+		Dim v
 		rep = Int(rep)
-		reps = CStr(rep)
-		If (rep < 0) Then
-			reps = Mid(reps, 1, Len(rep) - 1)
-		End If 
-		v = Log(Abs(rep) - 10)/Log(10) - 9
+		v = 0
+		If Abs(rep) > 0 Then v = Log(Abs(rep))/Log(10) - 9
+		If v < 0 Then v = 0
 		If (rep < 0) Then
 			v = -v
 		End If
 		Reputation = v * 9 + 25
-	End Function	
-	
+	End Function
+
 End Class

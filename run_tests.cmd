@@ -1,7 +1,16 @@
 @echo off
+setlocal
+pushd "%~dp0"
+if errorlevel 1 exit /b 1
 
-for /r %%i in (tests\*.vbs) do (
-	echo running test %%i ...
-	cscript.exe /Nologo tests.wsf %%i
-	echo tests done!
+for %%i in (tests\test_*.vbs) do (
+	echo Running integration test %%i ...
+	cscript.exe //Nologo tests.wsf "%%~fi"
+	if errorlevel 1 (
+		popd
+		exit /b 1
+	)
 )
+popd
+echo All integration tests passed.
+exit /b 0

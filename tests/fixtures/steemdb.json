@@ -1,0 +1,11 @@
+[
+  {
+    "name": "alice",
+    "followers": ["bob", "carol"],
+    "following": ["dan"],
+    "followers_count": 2,
+    "following_count": 1,
+    "followers_mvest": 42.5,
+    "recovery_account": "steem"
+  }
+]

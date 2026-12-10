@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.vbs text=auto eol=crlf whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.wsf text=auto eol=crlf whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.cmd text=auto eol=crlf whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.jpg binary
+*.zip binary
+lib/vbsjson.vbs linguist-vendored
