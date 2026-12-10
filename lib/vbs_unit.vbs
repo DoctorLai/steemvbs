@@ -4,8 +4,11 @@
 Option Explicit
 
 Sub Assert(x, msg)
+    If IsNull(x) Or IsEmpty(x) Then
+        Err.Raise 1, "SteemVBS.Assert", msg
+    End If
     If Not x Then
-        Err.Raise 1, msg
+        Err.Raise 1, "SteemVBS.Assert", msg
     End If
 End Sub
 

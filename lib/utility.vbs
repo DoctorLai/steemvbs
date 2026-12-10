@@ -99,12 +99,14 @@ Class Utility
 		End With				
 		Dim my
 		Set my = Re.Execute(url)
-		If (my.Count >= 1) Then			
-			Author = Split(my(0).submatches(0), "-")(1)
-			Link = Mid(my(0).submatches(1), 1, Len(my(0).submatches(1)) - 1)
-			GetUrlFromCommentPermLink = "https://steemit.com/@" + Author + "/" + Link
-		Else
-			GetUrlFromCommentPermLink = Empty
+		GetUrlFromCommentPermLink = Empty
+		' Top-level permlinks have no "re-author-" prefix or parent permlink to recover.
+		If (my.Count >= 1) Then
+			If Len(my(0).submatches(0)) > 0 And Len(my(0).submatches(1)) > 0 Then
+				Author = Split(my(0).submatches(0), "-")(1)
+				Link = Mid(my(0).submatches(1), 1, Len(my(0).submatches(1)) - 1)
+				GetUrlFromCommentPermLink = "https://steemit.com/@" + Author + "/" + Link
+			End If
 		End If
 		Set Re = Nothing
 	End Function	
@@ -122,4 +124,4 @@ Class Utility
 		Next
 		CreateSuggestedPassword = s
 	End Function
-End Class 
+End Class

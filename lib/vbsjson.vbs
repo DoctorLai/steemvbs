@@ -16,9 +16,9 @@ Class VBsJson
         t = vbTab
 
         Set NumberRegex = New RegExp
-        NumberRegex.Pattern = "(-?(?:0|[1-9]\d*))(\.\d+)?([eE][-+]?\d+)?"
+        NumberRegex.Pattern = "^(-?(?:0|[1-9]\d*))(\.\d+)?([eE][-+]?\d+)?"
         NumberRegex.Global = False
-        NumberRegex.MultiLine = True
+        NumberRegex.MultiLine = False
         NumberRegex.IgnoreCase = True
 
         Set StringChunk = New RegExp
@@ -27,7 +27,7 @@ Class VBsJson
         StringChunk.MultiLine = True
         StringChunk.IgnoreCase = True
     End Sub
-    
+
     'Return a JSON string representation of a VBScript data structure
     'Supports the following objects and types
     '+-------------------+---------------+
@@ -60,7 +60,7 @@ Class VBsJson
                     buf.Add buf.Count, "false"
                 End If
             Case vbInteger, vbLong, vbSingle, vbDouble
-                buf.Add buf.Count, obj
+                buf.Add buf.Count, Replace(CStr(obj), DecimalSeparator(), ".")
             Case vbString
                 buf.Add buf.Count, """"
                 For i = 1 To Len(obj)
@@ -98,7 +98,7 @@ Class VBsJson
                     buf.Add buf.Count, "{"
                     For Each i In obj
                         If g Then g = False Else buf.Add buf.Count, ","
-                        buf.Add buf.Count, """" & i & """" & ":" & Encode(obj(i))
+                        buf.Add buf.Count, Encode(CStr(i)) & ":" & Encode(obj(i))
                     Next
                     buf.Add buf.Count, "}"
                 Else
@@ -134,12 +134,14 @@ Class VBsJson
         idx = SkipWhitespace(str, 1)
 
         If Mid(str, idx, 1) = "{" Then
-            Set Decode = ScanOnce(str, 1)
+            Set Decode = ScanOnce(str, idx)
         Else
-            Decode = ScanOnce(str, 1)
+            Decode = ScanOnce(str, idx)
         End If
+        idx = SkipWhitespace(str, idx)
+        If idx <= Len(str) Then Err.Raise 8732,,"Unexpected data after JSON value"
     End Function
-    
+
     Private Function ScanOnce(ByRef str, ByRef idx)
         Dim c, ms
 
@@ -171,14 +173,14 @@ Class VBsJson
             ScanOnce = False
             Exit Function
         End If
-        
-        Set ms = NumberRegex.Execute(Mid(str, idx))
+
+        Set ms = MatchAt(NumberRegex, str, idx)
         If ms.Count = 1 Then
             idx = idx + ms(0).Length
-            ScanOnce = CDbl(ms(0))
+            ScanOnce = CDbl(Replace(ms(0), ".", DecimalSeparator()))
             Exit Function
         End If
-        
+
         Err.Raise 8732,,"No JSON object could be ScanOnced"
     End Function
 
@@ -187,15 +189,16 @@ Class VBsJson
         Set ParseObject = CreateObject("Scripting.Dictionary")
         idx = SkipWhitespace(str, idx)
         c = Mid(str, idx, 1)
-        
+
         If c = "}" Then
+            idx = idx + 1
             Exit Function
         ElseIf c <> """" Then
             Err.Raise 8732,,"Expecting property name"
         End If
 
         idx = idx + 1
-        
+
         Do
             key = ParseString(str, idx)
 
@@ -205,6 +208,7 @@ Class VBsJson
             End If
 
             idx = SkipWhitespace(str, idx + 1)
+            If IsObject(value) Then Set value = Nothing
             If Mid(str, idx, 1) = "{" Then
                 Set value = ScanOnce(str, idx)
             Else
@@ -231,7 +235,7 @@ Class VBsJson
 
         idx = idx + 1
     End Function
-    
+
     Private Function ParseArray(ByRef str, ByRef idx)
         Dim c, values, value
         Set values = CreateObject("Scripting.Dictionary")
@@ -246,6 +250,7 @@ Class VBsJson
 
         Do
             idx = SkipWhitespace(str, idx)
+            If IsObject(value) Then Set value = Nothing
             If Mid(str, idx, 1) = "{" Then
                 Set value = ScanOnce(str, idx)
             Else
@@ -267,31 +272,31 @@ Class VBsJson
         idx = idx + 1
         ParseArray = values.Items
     End Function
-    
+
     Private Function ParseString(ByRef str, ByRef idx)
         Dim chunks, content, terminator, ms, esc, char
         Set chunks = CreateObject("Scripting.Dictionary")
 
         Do
-            Set ms = StringChunk.Execute(Mid(str, idx))
+            Set ms = MatchAt(StringChunk, str, idx)
             If ms.Count = 0 Then
                 Err.Raise 8732,,"Unterminated string starting"
             End If
-            
+
             content = ms(0).Submatches(0)
             terminator = ms(0).Submatches(1)
             If Len(content) > 0 Then
                 chunks.Add chunks.Count, content
             End If
-            
+
             idx = idx + ms(0).Length
-            
+
             If terminator = """" Then
                 Exit Do
             ElseIf terminator <> "\" Then
                 Err.Raise 8732,,"Invalid control character"
             End If
-            
+
             esc = Mid(str, idx, 1)
 
             If esc <> "u" Then
@@ -324,6 +329,31 @@ Class VBsJson
             idx = idx + 1
         Loop
         SkipWhitespace = idx
+    End Function
+
+    ' Mid(str, idx) copies the rest of the input for every token, which made a 501 KB
+    ' response take 38 seconds instead of 12. Match a short window first and search the
+    ' full remainder only when the match could continue past the window.
+    Private Function MatchAt(ByVal pattern, ByRef str, ByVal idx)
+        Const WINDOW = 1024
+        Dim text, ms
+        text = Mid(str, idx, WINDOW)
+        Set ms = pattern.Execute(text)
+        If Len(text) = WINDOW Then
+            If ms.Count = 0 Then
+                Set ms = pattern.Execute(Mid(str, idx))
+            ElseIf ms(0).FirstIndex + ms(0).Length >= WINDOW - 2 Then
+                Set ms = pattern.Execute(Mid(str, idx))
+            End If
+        End If
+        Set MatchAt = ms
+    End Function
+
+    ' JSON always uses "."; CStr and CDbl follow the Windows locale.
+    Private Function DecimalSeparator()
+        Dim sample
+        sample = CStr(1.5)
+        DecimalSeparator = Mid(sample, 2, Len(sample) - 2)
     End Function
 
 End Class

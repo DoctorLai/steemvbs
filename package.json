@@ -1,0 +1,32 @@
+{
+  "name": "steemvbs",
+  "version": "0.0.2",
+  "private": true,
+  "description": "Steem read-only API helpers for Windows Script Host and VBScript",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doctorlai/steemvbs.git"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && node scripts/lint.mjs",
+    "test:tooling": "node --test scripts/tests/*.test.mjs",
+    "test": "npm run test:tooling && node scripts/test-vbs.mjs",
+    "test:integration": "node scripts/test-vbs.mjs --integration",
+    "coverage": "npm run test:tooling && node scripts/test-vbs.mjs --coverage",
+    "build": "node scripts/build.mjs",
+    "check": "npm run format:check && npm run lint && npm run coverage && npm run build",
+    "ci": "npm run check",
+    "badges": "node scripts/badges.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "fflate": "0.8.4",
+    "prettier": "3.10.2"
+  }
+}

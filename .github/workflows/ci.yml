@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tooling:
+    name: Tooling (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run test:tooling
+      - run: npm run build
+
+  windows:
+    name: VBScript and coverage
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Coverage summary and pull request comment
+        if: ${{ always() && hashFiles('coverage/report.md') != '' }}
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const fs = require('node:fs');
+            const report = fs.readFileSync('coverage/report.md', 'utf8');
+            const pr = context.payload.pull_request;
+            const sha = (pr ? pr.head.sha : context.sha).slice(0, 7);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${report}\nGenerated in workflow [#${context.runNumber}](${runUrl}) for commit \`${sha}\` by the SteemVBS native coverage runner.`;
+            await core.summary.addRaw(body).write();
+            // Fork and Dependabot pull requests get read-only tokens; they keep the job summary only.
+            const sameRepository = pr?.head?.repo?.full_name === `${context.repo.owner}/${context.repo.repo}`;
+            if (!pr || !sameRepository || pr.user.login === 'dependabot[bot]') return;
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                ...context.repo,
+                issue_number: pr.number,
+                per_page: 100,
+              });
+              const previous = comments.find(comment =>
+                comment.user?.login === 'github-actions[bot]' && comment.body?.includes('<!-- steemvbs-coverage -->'));
+              if (previous) {
+                await github.rest.issues.updateComment({
+                  ...context.repo, comment_id: previous.id, body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  ...context.repo, issue_number: pr.number, body,
+                });
+              }
+            } catch (error) {
+              core.warning(`Coverage comment was not posted: ${error.message}`);
+            }
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: steemvbs-source
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
