@@ -9,9 +9,23 @@ Function ReadFixture(name)
 	file.Close
 End Function
 
-' Independent UTC clock for time-dependent tests: UTC = local time + ActiveTimeBias minutes.
+' UTC clock for time-dependent tests. It reads WMI's Win32_UTCTime rather than the library's
+' SWbemDateTime conversion; the registry's ActiveTimeBias is unreadable on GitHub's Windows runners.
 Function TestUtcNow()
-	TestUtcNow = DateAdd("n", CreateObject("WScript.Shell").RegRead("HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation\ActiveTimeBias"), Now)
+	Dim items, item, moment, clock
+	On Error Resume Next
+	Set items = GetObject("winmgmts:\\.\root\cimv2").ExecQuery("SELECT * FROM Win32_UTCTime")
+	For Each item In items
+		moment = DateSerial(item.Year, item.Month, item.Day) + TimeSerial(item.Hour, item.Minute, item.Second)
+	Next
+	On Error GoTo 0
+	If IsEmpty(moment) Then
+		' The WMI service is unavailable; fall back to the scripting conversion.
+		Set clock = CreateObject("WbemScripting.SWbemDateTime")
+		clock.SetVarDate Now, True
+		moment = clock.GetVarDate(False)
+	End If
+	TestUtcNow = moment
 End Function
 
 Function UtcTimestamp(offsetSeconds)

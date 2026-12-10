@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -63,15 +64,17 @@ export function runHost(
   return result;
 }
 
-// Runs scripts in one WSF job; instrumented runs also return the procedure IDs that were entered.
+// Runs scripts in one WSF job and returns their output. Instrumented runs pass the entered procedure IDs to
+// onHits even when a test fails: WSH still runs the final block after a runtime error, so a failing test
+// does not also show up as missing coverage.
 function runScripts(
   directory,
   name,
   scripts,
-  { coverage = false, seconds = offlineSeconds } = {},
+  { coverage = false, seconds = offlineSeconds, onHits = () => {} } = {},
 ) {
   const runner = join(directory, `${name}.wsf`);
-  const hitFile = `${name}-hits.txt`;
+  const hitFile = join(directory, `${name}-hits.txt`);
   const bootstrap = coverage
     ? `Dim SteemVBSCoverageHits
 Set SteemVBSCoverageHits = CreateObject("Scripting.Dictionary")
@@ -82,7 +85,7 @@ End Sub`
   const flush = coverage
     ? `Dim SteemVBSHit, SteemVBSOutput, SteemVBSFileSystem
 Set SteemVBSFileSystem = CreateObject("Scripting.FileSystemObject")
-Set SteemVBSOutput = SteemVBSFileSystem.CreateTextFile(SteemVBSFileSystem.BuildPath(SteemVBSFileSystem.GetParentFolderName(WScript.ScriptFullName), "${hitFile}"), True)
+Set SteemVBSOutput = SteemVBSFileSystem.CreateTextFile(SteemVBSFileSystem.BuildPath(SteemVBSFileSystem.GetParentFolderName(WScript.ScriptFullName), "${basename(hitFile)}"), True)
 For Each SteemVBSHit In SteemVBSCoverageHits.Keys
     SteemVBSOutput.WriteLine SteemVBSHit
 Next
@@ -102,21 +105,24 @@ WScript.Echo "${completed}"
 </job>
 `,
   );
-  const result = runHost(runner, { seconds });
-  if (!result.stdout.includes(completed)) {
-    throw new Error(
-      `stopped before completion (WScript.Quit)\n${result.stdout}${result.stderr}`,
-    );
-  }
-  return {
-    output: result.stdout.replace(completed, "").trim(),
-    hits: coverage
-      ? readFileSync(join(directory, hitFile), "utf8")
+  try {
+    const result = runHost(runner, { seconds });
+    if (!result.stdout.includes(completed)) {
+      throw new Error(
+        `stopped before completion (WScript.Quit)\n${result.stdout}${result.stderr}`,
+      );
+    }
+    return result.stdout.replace(completed, "").trim();
+  } finally {
+    if (coverage && existsSync(hitFile)) {
+      onHits(
+        readFileSync(hitFile, "utf8")
           .split(/\r?\n/)
           .filter(Boolean)
-          .map(Number)
-      : [],
-  };
+          .map(Number),
+      );
+    }
+  }
 }
 
 function checkLaunchers(directory, fail) {
@@ -239,19 +245,19 @@ export function runTests({ coverage = false, integration = false } = {}) {
       : [join(root, "tests", "unit", "support.vbs")];
     for (const [index, test] of tests.entries()) {
       try {
-        const result = runScripts(
+        const output = runScripts(
           directory,
           `test-${index}`,
           [join(root, "lib", "vbs_unit.vbs"), ...sources, ...support, test],
           {
             coverage,
             seconds: integration ? integrationSeconds : offlineSeconds,
+            onHits: (ids) => ids.forEach((id) => hits.add(id)),
           },
         );
         console.log(
-          `PASS ${relative(root, test)}${result.output ? `\n${result.output}` : ""}`,
+          `PASS ${relative(root, test)}${output ? `\n${output}` : ""}`,
         );
-        for (const id of result.hits) hits.add(id);
       } catch (error) {
         fail(relative(root, test), error);
       }
