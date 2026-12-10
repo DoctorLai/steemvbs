@@ -38,6 +38,9 @@ AssertEqual request("params")(0) & "/" & request("params")(1), "alice/first", "a
 http.Responses.Add "database_api.get_dynamic_global_properties", "{""result"":{""head_block_number"":123}}"
 AssertEqual client.GetHeadBlockNumber, 123, "head block number"
 AssertEqual TypeName(json.Decode(http.RequestBody)("params")), "Dictionary", "dynamic global properties use {} params"
+http.Responses("database_api.get_dynamic_global_properties") = "{""result"":{}}"
+AssertNull client.GetHeadBlockNumber, "missing head block number"
+AssertTrue InStr(client.GetError, "head_block_number") > 0, "missing head block number error"
 
 http.Responses.Add "condenser_api.get_block", "{""result"":{""witness"":""carol"",""timestamp"":""2026-12-10T22:47:27""}}"
 Set block = client.GetBlock(122)

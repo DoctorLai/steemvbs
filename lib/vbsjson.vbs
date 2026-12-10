@@ -342,7 +342,7 @@ Class VBsJson
         If Len(text) = WINDOW Then
             If ms.Count = 0 Then
                 Set ms = pattern.Execute(Mid(str, idx))
-            ElseIf ms(0).FirstIndex + ms(0).Length = WINDOW Then
+            ElseIf ms(0).FirstIndex + ms(0).Length >= WINDOW - 2 Then
                 Set ms = pattern.Execute(Mid(str, idx))
             End If
         End If

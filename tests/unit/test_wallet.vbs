@@ -1,6 +1,6 @@
 Option Explicit
 
-Dim client, http, json, account, request, previousLocale, unixNow, asset
+Dim client, http, json, account, request, previousLocale, unixNow, asset, invalidRc
 Set client = New Steem
 Set http = New FakeHttp
 Set client.Transport = http
@@ -54,5 +54,11 @@ AssertTrue InStr(client.GetError, "no resource credits") > 0, "zero maximum erro
 http.Responses("rc_api.find_rc_accounts") = "{""result"":{}}"
 AssertNull client.GetAccount_ResourceCredits("alice"), "unexpected resource credit result"
 AssertTrue InStr(client.GetError, "rc_api.find_rc_accounts") > 0, "unexpected result names the method"
+For Each invalidRc In Array("null", "0", "[]", "{}", "{""rc_manabar"":null}", _
+	"{""rc_manabar"":0}", "{""rc_manabar"":[]}")
+	http.Responses("rc_api.find_rc_accounts") = "{""result"":{""rc_accounts"":[" & invalidRc & "]}}"
+	AssertNull client.GetAccount_ResourceCredits("alice"), "invalid resource credit account or manabar: " & invalidRc
+	AssertTrue InStr(client.GetError, "rc_api.find_rc_accounts") > 0, "invalid resource credit result names the method"
+Next
 
 Set client = Nothing

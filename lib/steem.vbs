@@ -565,7 +565,7 @@ Class Steem
 	' get resource credits as a percentage; the RC manabar regenerates fully in five days
 	Public Function GetAccount_ResourceCredits(id)
 		Const REGENERATION_SECONDS = 432000
-		Dim json, result, accounts, manabar, maximum, current
+		Dim json, result, accounts, account, manabar, valid, maximum, current
 		GetAccount_ResourceCredits = Null
 		Set json = New VbsJson
 		Set result = ResultObject("rc_api.find_rc_accounts", "{""accounts"":[" & json.Encode(CStr(id)) & "]}", 1)
@@ -579,8 +579,17 @@ Class Steem
 			ErrorMessage = "Resource credit account not found: " & id
 			Exit Function
 		End If
-		Set manabar = accounts(0)("rc_manabar")
-		maximum = ToNumber(accounts(0)("max_rc"))
+		valid = False
+		If TypeName(accounts(0)) = "Dictionary" Then
+			Set account = accounts(0)
+			If account.Exists("rc_manabar") Then valid = (TypeName(account("rc_manabar")) = "Dictionary")
+		End If
+		If Not valid Then
+			ErrorMessage = "Unexpected RPC result for rc_api.find_rc_accounts."
+			Exit Function
+		End If
+		Set manabar = account("rc_manabar")
+		maximum = ToNumber(account("max_rc"))
 		If maximum <= 0 Then
 			ErrorMessage = "Account has no resource credits: " & id
 			Exit Function
@@ -630,7 +639,12 @@ Class Steem
 		Dim props
 		GetHeadBlockNumber = Null
 		Set props = DynamicGlobalProperties()
-		If Not props Is Nothing Then GetHeadBlockNumber = props("head_block_number")
+		If props Is Nothing Then Exit Function
+		If props.Exists("head_block_number") Then
+			GetHeadBlockNumber = props("head_block_number")
+		Else
+			ErrorMessage = "Dynamic global properties are missing head_block_number."
+		End If
 	End Function
 
 	' get a block; Nothing if it has not been produced yet

@@ -38,6 +38,9 @@ SetLocale previousLocale
 AssertEqual Len(json.Decode("[""" & String(3000, "a") & """]")(0)), 3000, "string longer than the match window"
 AssertEqual Len(json.Decode("[""" & String(1023, "b") & """]")(0)), 1023, "string ending at the window boundary"
 AssertEqualFloat json.Decode("[0." & String(1500, "1") & "]")(0), 1 / 9, 1e-12, "number longer than the match window"
+AssertEqualFloat json.Decode("[0." & String(1020, "1") & "e+0]")(0), 1 / 9, 1e-12, "exponent sign at the window boundary"
+AssertEqualFloat json.Decode("[0." & String(1021, "1") & "e0]")(0), 1 / 9, 1e-12, "exponent marker at the window boundary"
+AssertEqualFloat json.Decode("[0." & String(1022, "1") & "e-0]")(0), 1 / 9, 1e-12, "exponent after the window boundary"
 
 Sub RejectJson(text)
 	Dim code
