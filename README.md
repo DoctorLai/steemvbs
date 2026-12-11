@@ -20,6 +20,8 @@
 
 A Steem library written in VBScript for Windows Script Host. It reads accounts, wallets, followers, posts, blocks, and witnesses, converts between VESTS and STEEM, and estimates vote values. It can also vote and post: it signs those transactions in VBScript with a posting key and broadcasts them.
 
+[Read the documentation on GitHub Pages](https://doctorlai.github.io/steemvbs/).
+
 **Version: 0.0.3 (2026-12-11).** On that date, all 19 live tests passed against `https://api.steemit.com`. `GetAccount_FollowersMVest` still fails, because its only data source, `steemdb.com`, no longer resolves; its test accepts that error. `Vote` and `Comment` were checked live only with transactions that the node verifies and then rejects ([how](#how-signing-is-tested)), not by publishing from a real account. Node.js is needed only for development tooling.
 
 - [Requirements](#requirements)
@@ -313,7 +315,9 @@ The live tests in `tests\` call `api.steemit.com` and are not part of offline CI
 cscript.exe //nologo tests.wsf tests\test_wallet.vbs
 ```
 
-`build` creates `dist/steemvbs-0.0.3.zip`, a reproducible archive of the library, examples, and documentation. CI uploads only this ZIP. Coverage appears in the job summary and, for same-repository pull requests, in a bot comment. Fork and Dependabot pull requests get the summary only.
+`build` creates `dist/steemvbs-0.0.3.zip`, a reproducible archive of the library, examples, and documentation. CI uploads this ZIP as the source distribution. Coverage appears in the job summary and, for same-repository pull requests, in a bot comment. Fork and Dependabot pull requests get the summary only.
+
+`npm run build:pages` renders this README as a static site in `dist/pages/`. After all CI checks pass on `main`, CI deploys it to [doctorlai.github.io/steemvbs/](https://doctorlai.github.io/steemvbs/). See [GitHub Pages setup](CONTRIBUTING.md#github-pages) for the one-time repository setting and local preview.
 
 Full commands, coverage details, and contribution guidance are in [CONTRIBUTING.md](CONTRIBUTING.md). The JavaScript-percentage badge is generated from GitHub language byte counts and committed only to the `badges` branch after a workflow run on `main`.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A static documentation site at `https://doctorlai.github.io/steemvbs/`, generated from the README with `npm run build:pages` and deployed to GitHub Pages after CI passes on `main`.
+
 ## 0.0.3 - 2026-12-11
 
 ### Added
