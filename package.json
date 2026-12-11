@@ -1,8 +1,8 @@
 {
   "name": "steemvbs",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
-  "description": "Steem read-only API helpers for Windows Script Host and VBScript",
+  "description": "Steem API helpers for Windows Script Host and VBScript, including signed votes and comments",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -22,9 +22,12 @@
     "build": "node scripts/build.mjs",
     "check": "npm run format:check && npm run lint && npm run coverage && npm run build",
     "ci": "npm run check",
-    "badges": "node scripts/badges.mjs"
+    "badges": "node scripts/badges.mjs",
+    "fixtures:signing": "node scripts/signing-fixtures.mjs"
   },
   "devDependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
     "eslint": "10.16.0",
     "fflate": "0.8.4",
     "prettier": "3.10.2"

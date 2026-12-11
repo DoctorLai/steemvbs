@@ -13,6 +13,7 @@ export default [
         console: "readonly",
         fetch: "readonly",
         process: "readonly",
+        TextEncoder: "readonly",
         URL: "readonly",
       },
     },

@@ -1,0 +1,142 @@
+{
+  "chainId": "0000000000000000000000000000000000000000000000000000000000000000",
+  "privateKey": "1b588868cc55a0a9619e1c71df857d48da70b3a0da0d7c465dc7a27a757e9d07",
+  "wif": "5J2L6Qi85X1KWhUvZ6QtLb8reuYC7NSvjJtougRZkqDbHPLBDt1",
+  "publicKey": "STM4y4euDMYUxs7z72U7jkaKgZd7WQeg2fzfaR8CUSXX5sELsfVE8",
+  "properties": {
+    "head_block_number": 112090000,
+    "head_block_id": "06ae5f90aabbccddeeff00112233445566778899",
+    "time": "2026-12-11T08:00:00"
+  },
+  "cases": [
+    {
+      "name": "vote",
+      "transaction": {
+        "ref_block_num": 23440,
+        "ref_block_prefix": 3721182122,
+        "expiration": "2026-12-11T08:01:00",
+        "operations": [
+          [
+            "vote",
+            {
+              "voter": "null",
+              "author": "steemit",
+              "permlink": "firstpost",
+              "weight": 10000
+            }
+          ]
+        ],
+        "extensions": []
+      },
+      "serialized": "905baabbccddbcad1b6b0100046e756c6c07737465656d6974096669727374706f7374102700",
+      "digest": "fb20c02d832cb02169a8280ef81f856516254ae8d81a8737c45c7ce746e07332",
+      "signature": "1f575473ed3a2a28c349e553cf56fddc0d05e9519a49ff04e2330188dd1aca03c42de581169c1f86b47d498ac57b06e5828a378596f853c1584827f9d68c0b8ef4",
+      "attempts": 1
+    },
+    {
+      "name": "downvote",
+      "transaction": {
+        "ref_block_num": 23440,
+        "ref_block_prefix": 3721182122,
+        "expiration": "2026-12-11T08:01:00",
+        "operations": [
+          [
+            "vote",
+            {
+              "voter": "null",
+              "author": "steemit",
+              "permlink": "firstpost",
+              "weight": -2550
+            }
+          ]
+        ],
+        "extensions": []
+      },
+      "serialized": "905baabbccddbcad1b6b0100046e756c6c07737465656d6974096669727374706f73740af600",
+      "digest": "5faa2f2ddbfdd5d7e4ef98a1759c9ded93e48b9cdd0727ba4473a206846eed03",
+      "signature": "202f799904f73741badb8bbb1bb24c4bacccb921fec7272376bbadba2eeee878282b708c50380d108455c3ba6699e9423c9d91238c5e728c7fb60485fa0e8fb31d",
+      "attempts": 1
+    },
+    {
+      "name": "reply with Unicode",
+      "transaction": {
+        "ref_block_num": 23440,
+        "ref_block_prefix": 3721182122,
+        "expiration": "2026-12-11T08:01:00",
+        "operations": [
+          [
+            "comment",
+            {
+              "parent_author": "steemit",
+              "parent_permlink": "firstpost",
+              "author": "null",
+              "permlink": "re-steemit-firstpost-20261211t080000000z",
+              "title": "",
+              "body": "Unicode: é 中文 😀\nLine \"two\"",
+              "json_metadata": "{\"app\":\"steemvbs/0.0.2\"}"
+            }
+          ]
+        ],
+        "extensions": []
+      },
+      "serialized": "905baabbccddbcad1b6b010107737465656d6974096669727374706f7374046e756c6c2872652d737465656d69742d6669727374706f73742d3230323631323131743038303030303030307a0022556e69636f64653a20c3a920e4b8ade6968720f09f98800a4c696e65202274776f22187b22617070223a22737465656d7662732f302e302e32227d00",
+      "digest": "52c70d960881474c4dc51d6de290a0546fa5d06613fa3382d557942d2088e46f",
+      "signature": "1f4a749cad1aa26d0dc1b6eef9581ba4c856661dba20ce245b3f9521375a81ff1953f34d30cb11859d52584d8fadbed059be8d364989349792495592e754f3fc14",
+      "attempts": 1
+    },
+    {
+      "name": "post",
+      "transaction": {
+        "ref_block_num": 23440,
+        "ref_block_prefix": 3721182122,
+        "expiration": "2026-12-11T08:01:00",
+        "operations": [
+          [
+            "comment",
+            {
+              "parent_author": "",
+              "parent_permlink": "steemvbs",
+              "author": "null",
+              "permlink": "steemvbs-test-post",
+              "title": "Hello from SteemVBS",
+              "body": "Body",
+              "json_metadata": "{\"tags\":[\"steemvbs\"]}"
+            }
+          ]
+        ],
+        "extensions": []
+      },
+      "serialized": "905baabbccddbcad1b6b01010008737465656d766273046e756c6c12737465656d7662732d746573742d706f73741348656c6c6f2066726f6d20537465656d56425304426f6479157b2274616773223a5b22737465656d766273225d7d00",
+      "digest": "cb29e22e6211e67af432013bd2055a776aa0f632cc750d90daa1a8b2183bcc37",
+      "signature": "1f76eeffc46137c7ee15632442b7c6808a54989ca6d24430813264bbff97a0d00671afc98736e940e495939b4dcd3616ac7987e0847002f919552cf487aeaeb619",
+      "attempts": 2
+    },
+    {
+      "name": "long body",
+      "transaction": {
+        "ref_block_num": 23440,
+        "ref_block_prefix": 3721182122,
+        "expiration": "2026-12-11T08:01:00",
+        "operations": [
+          [
+            "comment",
+            {
+              "parent_author": "steemit",
+              "parent_permlink": "firstpost",
+              "author": "null",
+              "permlink": "re-steemit-firstpost-long-body",
+              "title": "",
+              "body": "SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. SteemVBS signs comments in VBScript. ",
+              "json_metadata": "{}"
+            }
+          ]
+        ],
+        "extensions": []
+      },
+      "serialized": "905baabbccddbcad1b6b010107737465656d6974096669727374706f7374046e756c6c1e72652d737465656d69742d6669727374706f73742d6c6f6e672d626f647900f202537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20537465656d564253207369676e7320636f6d6d656e747320696e2056425363726970742e20027b7d00",
+      "digest": "bbc43937d138973a4809a2632d7ac774ad17ad42d483a41d094ee93602a7cead",
+      "signature": "1f1343606438eabb4054d560a8b8bfdcf2631ce351dcd5032db1407d11e4b2c5fc16efda808b27df5b450fb8b5f8505e7a223efd60ac4f6f9d6c1a3c20bdc81510",
+      "attempts": 4
+    }
+  ]
+}

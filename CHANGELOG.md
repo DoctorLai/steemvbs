@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.3 - 2026-12-11
+
+### Added
+
+- `Vote` and `Comment`, which sign a transaction with a posting key and broadcast it with `condenser_api.broadcast_transaction_synchronous`, and the `DryRun` and `ChainId` properties. A dry run returns the signed transaction without broadcasting it.
+- `lib/signing.vbs`, a VBScript implementation of SHA-256, HMAC-SHA-256, secp256k1, RFC 6979 nonces, canonical low-S signatures, WIF decoding, and transaction serialization for vote and comment operations. The private key is used only locally.
+- `examples/vote.vbs` and `examples/comment.vbs`, which read the account and key from environment variables and broadcast only when `STEEMVBS_BROADCAST` is `1`.
+- Signing tests against serialized bytes from `condenser_api.get_transaction_hex` and signatures from an independent reference signer built on `@noble/curves`, a development dependency. `npm run fixtures:signing` regenerates the fixtures.
+- The live test `tests/test_write.vbs`, which broadcasts a vote and a comment for the `null` account. The node always rejects them, and the test checks that it recovered the published test key from each signature.
+
+### Changed
+
+- RPC errors in `GetError` start with the node's message, followed by the whole error object. Write rejections can be several kilobytes long, and the message was at the end.
+
 ## 0.0.2 - 2026-12-10
 
 ### Added

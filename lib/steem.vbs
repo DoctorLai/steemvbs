@@ -4,7 +4,7 @@
 
 Option Explicit
 
-Const Version = "0.0.2"
+Const Version = "0.0.3"
 Const DefaultSteemAPINode = "https://api.steemit.com"
 
 Class Steem
@@ -16,6 +16,8 @@ Class Steem
 	Private CachedSteemDBId
 	Private UseCache
 	Private HttpTransport
+	Private UseDryRun
+	Private SteemChainId
 
 	' class constructor with parameters
 	Public Default Function Init(API_Node)
@@ -56,6 +58,8 @@ Class Steem
 		CachedAccountData_SteemDB = Null
 		CachedSteemDBId = ""
 		Cache = True
+		UseDryRun = False
+		SteemChainId = String(64, "0")
 	End Sub
 
 	Public Property Set Transport(ByVal value)
@@ -77,6 +81,24 @@ Class Steem
 	' should we use cache
 	Public Property Get Cache
 		Cache = UseCache
+	End Property
+
+	' sign without broadcasting; Vote and Comment then return the signed transaction
+	Public Property Let DryRun(ByVal value)
+		UseDryRun = value
+	End Property
+
+	Public Property Get DryRun
+		DryRun = UseDryRun
+	End Property
+
+	' chain id used when signing; Steem mainnet uses 32 zero bytes
+	Public Property Let ChainId(ByVal value)
+		SteemChainId = LCase(value)
+	End Property
+
+	Public Property Get ChainId
+		ChainId = SteemChainId
 	End Property
 
 	' cached account
@@ -224,15 +246,20 @@ Class Steem
 
 	' get_dynamic_global_properties
 	Public Function GetDynamicGlobalProperties(ByVal api, ByVal params, ByVal id)
-		Dim r, json, response
+		Dim r, json, response, summary
 		Set GetDynamicGlobalProperties = Nothing
 		r = Exec(api, params, id)
 		If IsNull(r) Then Exit Function
 		Set response = DecodeObject(r)
 		If response Is Nothing Then Exit Function
 		If response.Exists("error") Then
+			' The node's one-line message comes first; the whole error object can be kilobytes long.
+			summary = ""
+			If TypeName(response("error")) = "Dictionary" Then
+				If response("error").Exists("message") Then summary = response("error")("message") & " "
+			End If
 			Set json = New VbsJson
-			ErrorMessage = "RPC error: " & json.Encode(response("error"))
+			ErrorMessage = "RPC error: " & summary & json.Encode(response("error"))
 		ElseIf Not response.Exists("result") Then
 			ErrorMessage = "RPC response has no result."
 		ElseIf IsNull(response("result")) Then
@@ -664,6 +691,83 @@ Class Steem
 		Set GetWitness = witness
 	End Function
 
+	' vote with a posting key; weight is a percentage from -100 (downvote) to 100, and 0 removes a vote
+	Public Function Vote(voter, author, permlink, weight, wif)
+		Dim data, percent, failed
+		Set Vote = Nothing
+		On Error Resume Next
+		percent = ToNumber(weight)
+		failed = Err.Number <> 0
+		Err.Clear
+		On Error GoTo 0
+		If Not failed Then failed = IsNull(percent)
+		If Not failed Then failed = Abs(percent) > 100
+		If failed Then
+			ErrorMessage = "Vote weight must be a number from -100 to 100."
+			Exit Function
+		End If
+		Set data = CreateObject("Scripting.Dictionary")
+		data.Add "voter", CStr(voter)
+		data.Add "author", CStr(author)
+		data.Add "permlink", CStr(permlink)
+		data.Add "weight", CLng(Round(percent * 100))
+		Set Vote = SignAndBroadcast(Array("vote", data), wif)
+	End Function
+
+	' post or reply with a posting key; a new post has an empty parentAuthor and its category as parentPermlink
+	Public Function Comment(author, permlink, parentAuthor, parentPermlink, title, body, jsonMetadata, wif)
+		Dim data
+		Set data = CreateObject("Scripting.Dictionary")
+		data.Add "parent_author", CStr(parentAuthor)
+		data.Add "parent_permlink", CStr(parentPermlink)
+		data.Add "author", CStr(author)
+		data.Add "permlink", CStr(permlink)
+		data.Add "title", CStr(title)
+		data.Add "body", CStr(body)
+		data.Add "json_metadata", CStr(jsonMetadata)
+		Set Comment = SignAndBroadcast(Array("comment", data), wif)
+	End Function
+
+	' Builds a transaction that expires 60 seconds after the head block, signs it locally, and broadcasts
+	' it unless DryRun is set. The private key is never sent or stored.
+	Private Function SignAndBroadcast(operation, wif)
+		Dim chainCheck, props, tx, signer, signature, failed, json
+		Set SignAndBroadcast = Nothing
+		Set chainCheck = New RegExp
+		chainCheck.Pattern = "^[0-9a-f]{64}$"
+		If Not chainCheck.Test(SteemChainId) Then
+			ErrorMessage = "ChainId must be 64 hexadecimal characters."
+			Exit Function
+		End If
+		Set props = DynamicGlobalProperties()
+		If props Is Nothing Then Exit Function
+		If Len(props("head_block_id")) < 16 Or Len(props("time")) < 19 Then
+			ErrorMessage = "Dynamic global properties have no head block."
+			Exit Function
+		End If
+		Set tx = CreateObject("Scripting.Dictionary")
+		tx.Add "ref_block_num", props("head_block_number") And 65535
+		tx.Add "ref_block_prefix", LittleEndian32(Mid(props("head_block_id"), 9, 8))
+		tx.Add "expiration", FormatTimestamp(DateAdd("s", 60, ParseTimestamp(props("time"))))
+		tx.Add "operations", Array(operation)
+		tx.Add "extensions", Array()
+		Set signer = New SteemSigner
+		On Error Resume Next
+		signature = signer.SignTransaction(tx, wif, SteemChainId)
+		failed = Err.Number <> 0
+		If failed Then ErrorMessage = Err.Description
+		Err.Clear
+		On Error GoTo 0
+		If failed Then Exit Function
+		tx.Add "signatures", Array(signature)
+		If UseDryRun Then
+			Set SignAndBroadcast = tx
+		Else
+			Set json = New VbsJson
+			Set SignAndBroadcast = ResultObject("condenser_api.broadcast_transaction_synchronous", "[" & AsciiJson(json.Encode(tx)) & "]", 1)
+		End If
+	End Function
+
 	' steem_per_mvests; historical unit: STEEM per 1,000 VESTS (multiply by 1,000 for STEEM per million VESTS)
 	Public Function Steem_Per_MVests
 		Dim rr, fund, shares
@@ -790,6 +894,36 @@ Class Steem
 	Private Function ParseTimestamp(ByVal text)
 		ParseTimestamp = DateSerial(Mid(text, 1, 4), Mid(text, 6, 2), Mid(text, 9, 2)) + _
 			TimeSerial(Mid(text, 12, 2), Mid(text, 15, 2), Mid(text, 18, 2))
+	End Function
+
+	Private Function FormatTimestamp(moment)
+		FormatTimestamp = Year(moment) & "-" & Right("0" & Month(moment), 2) & "-" & Right("0" & Day(moment), 2) & "T" & _
+			Right("0" & Hour(moment), 2) & ":" & Right("0" & Minute(moment), 2) & ":" & Right("0" & Second(moment), 2)
+	End Function
+
+	' little-endian 32-bit value of 8 hex characters, e.g. bytes 4 to 7 of a block id
+	Private Function LittleEndian32(hex)
+		LittleEndian32 = CLng("&H" & Mid(hex, 1, 2)) + CLng("&H" & Mid(hex, 3, 2)) * 256 + _
+			CLng("&H" & Mid(hex, 5, 2)) * 65536 + CDbl(CLng("&H" & Mid(hex, 7, 2))) * 16777216
+	End Function
+
+	' Escapes non-ASCII characters so the request body does not depend on how MSXML encodes strings.
+	Private Function AsciiJson(text)
+		Dim parts, i, code
+		If Len(text) = 0 Then
+			AsciiJson = ""
+			Exit Function
+		End If
+		ReDim parts(Len(text) - 1)
+		For i = 1 To Len(text)
+			code = AscW(Mid(text, i, 1)) And 65535
+			If code > 127 Then
+				parts(i - 1) = "\u" & LCase(Right("000" & Hex(code), 4))
+			Else
+				parts(i - 1) = Mid(text, i, 1)
+			End If
+		Next
+		AsciiJson = Join(parts, "")
 	End Function
 
 	' Falls back to local time if WMI date conversion is unavailable.
