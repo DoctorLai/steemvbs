@@ -36,6 +36,8 @@ AssertEqual signer.PrivateKeyFromWif(wif), fixture("privateKey"), "WIF private k
 RejectWif Left(wif, Len(wif) - 1) & "2"
 RejectWif "0" & Mid(wif, 2)
 RejectWif wif & "1"
+RejectWif "1" & wif
+RejectWif Left(wif, Len(wif) - 1)
 
 ' Serialized bytes in the fixture come from condenser_api.get_transaction_hex; signatures come from
 ' an independent noble-based signer (scripts/steem-reference.mjs).
@@ -106,5 +108,26 @@ http.Responses("database_api.get_dynamic_global_properties") = "{""result"":{}}"
 Set result = client.Vote("null", "steemit", "firstpost", 50, wif)
 AssertTrue result Is Nothing, "missing head block"
 AssertTrue InStr(client.GetError, "head block") > 0, "missing head block error"
+http.Responses("database_api.get_dynamic_global_properties") = _
+	"{""result"":{""head_block_number"":1,""head_block_id"":""00000000zzzzzzzz"",""time"":""2020-01-01T00:00:00""}}"
+i = http.Requests
+Set result = client.Vote("null", "steemit", "firstpost", 50, wif)
+AssertTrue result Is Nothing, "invalid head block id"
+AssertTrue Len(client.GetError) > 0, "invalid head block id error"
+AssertEqual http.Requests, i + 1, "invalid head block id is not broadcast"
+http.Responses("database_api.get_dynamic_global_properties") = _
+	"{""result"":{""head_block_number"":1,""head_block_id"":""0000000000000000"",""time"":""xxxx-01-01T00:00:00""}}"
+i = http.Requests
+Set result = client.Vote("null", "steemit", "firstpost", 50, wif)
+AssertTrue result Is Nothing, "invalid head block time"
+AssertTrue Len(client.GetError) > 0, "invalid head block time error"
+AssertEqual http.Requests, i + 1, "invalid head block time is not broadcast"
+http.Responses("database_api.get_dynamic_global_properties") = _
+	"{""result"":{""head_block_number"":""invalid"",""head_block_id"":""0000000000000000"",""time"":""2020-01-01T00:00:00""}}"
+i = http.Requests
+Set result = client.Vote("null", "steemit", "firstpost", 50, wif)
+AssertTrue result Is Nothing, "invalid head block number"
+AssertTrue Len(client.GetError) > 0, "invalid head block number error"
+AssertEqual http.Requests, i + 1, "invalid head block number is not broadcast"
 
 Set client = Nothing

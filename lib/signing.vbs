@@ -102,6 +102,7 @@ Class SteemSigner
 	Public Function PrivateKeyFromWif(wif)
 		Const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 		Dim bytes, i, j, digit, carry, hex
+		If Len(wif) <> 51 Then Err.Raise 5, "SteemSigner", "Invalid WIF private key."
 		ReDim bytes(36)
 		For i = 1 To Len(wif)
 			digit = InStr(1, ALPHABET, Mid(wif, i, 1), vbBinaryCompare) - 1

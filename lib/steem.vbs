@@ -746,9 +746,15 @@ Class Steem
 			Exit Function
 		End If
 		Set tx = CreateObject("Scripting.Dictionary")
+		On Error Resume Next
 		tx.Add "ref_block_num", props("head_block_number") And 65535
-		tx.Add "ref_block_prefix", LittleEndian32(Mid(props("head_block_id"), 9, 8))
-		tx.Add "expiration", FormatTimestamp(DateAdd("s", 60, ParseTimestamp(props("time"))))
+		If Err.Number = 0 Then tx.Add "ref_block_prefix", LittleEndian32(Mid(props("head_block_id"), 9, 8))
+		If Err.Number = 0 Then tx.Add "expiration", FormatTimestamp(DateAdd("s", 60, ParseTimestamp(props("time"))))
+		failed = Err.Number <> 0
+		If failed Then ErrorMessage = Err.Description
+		Err.Clear
+		On Error GoTo 0
+		If failed Then Exit Function
 		tx.Add "operations", Array(operation)
 		tx.Add "extensions", Array()
 		Set signer = New SteemSigner
