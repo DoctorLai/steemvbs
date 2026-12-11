@@ -12,7 +12,13 @@ import { spawnSync } from "node:child_process";
 import { filesIn, root, scriptPath } from "./project.mjs";
 import { instrument, markdownReport, summarize } from "./vbs-coverage.mjs";
 
-const library = ["utility.vbs", "vbsjson.vbs", "formatter.vbs", "steem.vbs"];
+const library = [
+  "utility.vbs",
+  "vbsjson.vbs",
+  "formatter.vbs",
+  "signing.vbs",
+  "steem.vbs",
+];
 const offlineLegacyTests = [
   "test_validate_account.vbs",
   "test_reputations.vbs",
@@ -22,7 +28,8 @@ const offlineLegacyTests = [
 // A test that calls WScript.Quit 0 skips its remaining assertions yet exits successfully,
 // so every generated runner prints this marker last.
 const completed = "STEEMVBS-RUN-COMPLETED";
-const offlineSeconds = 30;
+// Signing tests take several seconds each; slower CI runners need headroom.
+const offlineSeconds = 120;
 // Live tests make several sequential requests, each with a 30-second receive timeout.
 const integrationSeconds = 300;
 

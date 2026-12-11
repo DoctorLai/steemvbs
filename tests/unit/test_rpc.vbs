@@ -85,7 +85,11 @@ AssertEqual request("params")("accounts")(0), "alice", "JSON object parameters a
 http.ResponseText = "{""error"":{""code"":-32000,""message"":""fixture rpc failure""}}"
 Set data = client.GetDynamicGlobalProperties("database_api.fixture", "", 1)
 AssertTrue data Is Nothing, "RPC errors do not look successful"
-AssertTrue InStr(client.GetError, "fixture rpc failure") > 0, "RPC error details"
+AssertEqual Left(client.GetError, 31), "RPC error: fixture rpc failure ", "RPC errors lead with the node's message"
+AssertTrue InStr(client.GetError, """code"":-32000") > 0, "RPC errors keep the whole error object"
+http.ResponseText = "{""error"":""plain failure""}"
+Set data = client.GetDynamicGlobalProperties("database_api.fixture", "", 1)
+AssertEqual client.GetError, "RPC error: ""plain failure""", "RPC errors without a message object"
 
 http.ResponseText = "not json"
 Set data = client.GetDynamicGlobalProperties("database_api.fixture", "", 1)

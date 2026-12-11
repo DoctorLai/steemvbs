@@ -1,12 +1,17 @@
 Option Explicit
 
+' Fixtures are UTF-8; FileSystemObject would read them in the ANSI code page.
 Function ReadFixture(name)
-	Dim fso, directory, file
+	Dim fso, directory, stream
 	Set fso = CreateObject("Scripting.FileSystemObject")
 	directory = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
-	Set file = fso.OpenTextFile(fso.BuildPath(directory, "tests\fixtures\" & name))
-	ReadFixture = file.ReadAll
-	file.Close
+	Set stream = CreateObject("ADODB.Stream")
+	stream.Type = 2
+	stream.Charset = "utf-8"
+	stream.Open
+	stream.LoadFromFile fso.BuildPath(directory, "tests\fixtures\" & name)
+	ReadFixture = stream.ReadText
+	stream.Close
 End Function
 
 ' UTC clock for time-dependent tests. It reads WMI's Win32_UTCTime rather than the library's
