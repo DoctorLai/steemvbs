@@ -17,14 +17,15 @@ npm run check
 
 | Command                    | Behavior                                                                                                           |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run format`           | Formats Markdown, JSON, YAML, and JavaScript tooling with Prettier                                                 |
+| `npm run format`           | Formats Markdown, JSON, YAML, HTML, CSS, and JavaScript tooling with Prettier                                      |
 | `npm run format:check`     | Checks those files without modifying them                                                                          |
 | `npm run lint`             | Runs ESLint and checks library `Option Explicit` declarations and WSF source paths                                 |
 | `npm test`                 | Runs tooling tests and deterministic native VBScript tests                                                         |
 | `npm run coverage`         | Runs tooling and native tests; requires at least 80% VBScript procedure coverage overall and in each measured file |
 | `npm run test:integration` | Runs the live tests against `api.steemit.com` and SteemDB, including broadcasts for `null` that the node rejects   |
 | `npm run build`            | Creates `dist/steemvbs-<version>.zip`                                                                              |
-| `npm run check`            | Runs formatting checks, lint, offline tests with coverage, and the ZIP build                                       |
+| `npm run build:pages`      | Renders `README.md` as a static documentation site in `dist/pages/`                                                |
+| `npm run check`            | Runs formatting checks, lint, offline tests with coverage, and the ZIP and Pages builds                            |
 | `npm run ci`               | Alias for `npm run check`                                                                                          |
 | `npm run badges`           | Fetches GitHub language byte totals and writes `.badges/javascript.json`                                           |
 | `npm run fixtures:signing` | Regenerates `tests/fixtures/signing.json` with `condenser_api.get_transaction_hex` and the reference signer        |
@@ -63,6 +64,14 @@ Generated files live under `coverage/`; they are not committed or uploaded as wo
 The ZIP is a runtime source distribution containing the library, examples, and documentation. The npm package is private and is not published. Clone the repository for the development tooling and tests.
 
 The language badge workflow writes generated JSON to the `badges` branch, never `main`. The first run on `main` creates that branch, so the JavaScript-percentage badge is unavailable until it finishes. GitHub Actions needs permission to write that branch.
+
+## GitHub Pages
+
+The documentation at [doctorlai.github.io/steemvbs/](https://doctorlai.github.io/steemvbs/) is generated from `README.md`; there is no separate copy to maintain. Edit `site/index.html` or `site/style.css` to change the layout. Section links stay on the page, and relative file links point to the source files on GitHub.
+
+Run `npm run build:pages`, then open `dist/pages/index.html` in a browser to preview the site. No Windows Script Host or live RPC endpoint is needed for this build.
+
+In the repository's **Settings > Pages > Build and deployment**, set **Source** to **GitHub Actions** once. The `github-pages` environment must allow deployments from `main`. CI builds the site on pull requests but uploads and deploys the Pages artifact only on `main`, after both Node tooling jobs and the Windows tests with coverage pass. A push to `main` or a manual CI run on `main` publishes the site.
 
 ## Reporting problems
 
