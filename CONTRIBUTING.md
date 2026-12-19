@@ -69,7 +69,17 @@ The language badge workflow writes generated JSON to the `badges` branch, never 
 
 The documentation at [doctorlai.github.io/steemvbs/](https://doctorlai.github.io/steemvbs/) is generated from `README.md`; there is no separate copy to maintain. Edit `site/index.html` or `site/style.css` to change the layout. Section links stay on the page, and relative file links point to the source files on GitHub.
 
-Run `npm run build:pages`, then open `dist/pages/index.html` in a browser to preview the site. No Windows Script Host or live RPC endpoint is needed for this build.
+The build adds two Google scripts to the page's `<head>`: the [shared Google Analytics script](https://doctorlai.github.io/ga.js) for `doctorlai.github.io` and the Google AdSense loader. Configure them in [`site.config.json`](site.config.json):
+
+| Key                      | Behavior                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `googleAnalyticsEnabled` | `true` loads the shared Google Analytics script                                  |
+| `adsenseEnabled`         | `true` loads Google AdSense                                                      |
+| `adsenseClient`          | AdSense client ID, `ca-pub-` followed by 16 digits; required while AdSense is on |
+
+The switches are independent, and `false` omits that script. The build fails if a switch is not `true` or `false`, or if AdSense is enabled without a valid client ID. Changes reach the site with the next deployment from `main`. [PRIVACY.md](PRIVACY.md) describes what these services receive.
+
+Run `npm run build:pages`, then open `dist/pages/index.html` in a browser to preview the site. No Windows Script Host or live RPC endpoint is needed for this build. The preview loads the same Google scripts, but `ga.js` loads Google Tag Manager only on HTTPS pages, so Google Analytics does not count local previews.
 
 In the repository's **Settings > Pages > Build and deployment**, set **Source** to **GitHub Actions** once. The `github-pages` environment must allow deployments from `main`. CI builds the site on pull requests but uploads and deploys the Pages artifact only on `main`, after both Node tooling jobs and the Windows tests with coverage pass. A push to `main` or a manual CI run on `main` publishes the site.
 

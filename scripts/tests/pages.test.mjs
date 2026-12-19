@@ -13,11 +13,18 @@ import { test } from "node:test";
 import { buildPages } from "../pages.mjs";
 import { root } from "../project.mjs";
 
-function fixture(t, readme) {
+const sampleConfig = {
+  googleAnalyticsEnabled: true,
+  adsenseEnabled: true,
+  adsenseClient: "ca-pub-1234567890123456",
+};
+
+function fixture(t, readme, config = sampleConfig) {
   const source = mkdtempSync(join(tmpdir(), "steemvbs-pages-"));
   t.after(() => rmSync(source, { recursive: true, force: true }));
   cpSync(join(root, "site"), join(source, "site"), { recursive: true });
   writeFileSync(join(source, "README.md"), readme);
+  writeFileSync(join(source, "site.config.json"), JSON.stringify(config));
   return { source, output: join(source, "output") };
 }
 
@@ -86,8 +93,62 @@ test("renders README Markdown with working section, repository, and image links"
   assert.equal(readFileSync(buildPages(options), "utf8"), html);
 });
 
-test("rejects a layout that would omit the README", (t) => {
+test("adds the Google scripts that site.config.json enables to the head", (t) => {
+  const analytics =
+    '<script async src="https://doctorlai.github.io/ga.js"></script>';
+  const ads =
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456" crossorigin="anonymous"></script>';
+  for (const [googleAnalyticsEnabled, adsenseEnabled] of [
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ]) {
+    // A client ID is required only while AdSense is enabled.
+    const config = { googleAnalyticsEnabled, adsenseEnabled };
+    if (adsenseEnabled) config.adsenseClient = sampleConfig.adsenseClient;
+    const html = readFileSync(
+      buildPages(fixture(t, "# Documentation", config)),
+      "utf8",
+    );
+    const [head, body] = html.split("</head>");
+    assert.equal(head.includes(analytics), googleAnalyticsEnabled);
+    assert.equal(head.includes(ads), adsenseEnabled);
+    assert.doesNotMatch(body, /<script/);
+  }
+});
+
+test("rejects invalid analytics and ads settings", (t) => {
+  const invalid = [
+    [
+      { ...sampleConfig, googleAnalyticsEnabled: "false" },
+      "googleAnalyticsEnabled",
+    ],
+    [{ ...sampleConfig, adsenseEnabled: undefined }, "adsenseEnabled"],
+    ...[
+      undefined,
+      "",
+      "pub-1234567890123456",
+      "ca-pub-123",
+      'ca-pub-1234567890123456" onload="alert(1)',
+    ].map((adsenseClient) => [
+      { ...sampleConfig, adsenseClient },
+      "adsenseClient",
+    ]),
+  ];
+  for (const [config, key] of invalid) {
+    assert.throws(
+      () => buildPages(fixture(t, "# Documentation", config)),
+      new RegExp(`site\\.config\\.json: "${key}`),
+    );
+  }
+});
+
+test("rejects a layout that would omit the README or the head scripts", (t) => {
   const options = fixture(t, "# Documentation");
-  writeFileSync(join(options.source, "site", "index.html"), "<main></main>");
-  assert.throws(() => buildPages(options), /layout must contain/);
+  const layout = join(options.source, "site", "index.html");
+  writeFileSync(layout, "<head></head><main></main>");
+  assert.throws(() => buildPages(options), /layout must contain the <!--/);
+  writeFileSync(layout, "<main><!-- README --></main>");
+  assert.throws(() => buildPages(options), /layout must contain <\/head>/);
 });
