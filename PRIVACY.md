@@ -1,6 +1,6 @@
 # Privacy
 
-SteemVBS does not include analytics, advertising, telemetry, browser storage, or a hosted backend.
+The SteemVBS library does not include analytics, advertising, telemetry, browser storage, or a hosted backend. The [documentation site](#documentation-site) loads Google Analytics and Google AdSense.
 
 ## Network requests
 
@@ -17,3 +17,12 @@ The library caches account responses in memory for the lifetime of the `Steem` i
 Offline tests use synthetic fixtures, a fake transport, and a published test key that controls no account. Development tools create local coverage output and source ZIP archives. CI publishes a coverage summary, may post a coverage comment on a pull request, and retains the source ZIP as a build artifact. It does not upload raw coverage files.
 
 GitHub, npm, and badge providers handle requests made when visiting the repository or installing development dependencies under their own policies.
+
+## Documentation site
+
+The documentation site at `https://doctorlai.github.io/steemvbs/` is hosted on GitHub Pages. Visiting it sends requests to GitHub and, for the README's badge images, to the badge providers. The site also loads two Google services, each of which can be turned off in `site.config.json`:
+
+- **Google Analytics** measures visits. The [shared script](https://doctorlai.github.io/ga.js) from `doctorlai.github.io` loads Google Tag Manager from `www.googletagmanager.com` on HTTPS pages.
+- **Google AdSense** shows ads using Google's script from `pagead2.googlesyndication.com`.
+
+Google may receive your IP address, browser and device details, and the page URL. It may use cookies or similar technologies to measure visits and to deliver, measure, and personalize ads, subject to applicable consent choices. See [how Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites), [Google's advertising privacy information](https://policies.google.com/technologies/ads), and the [Google Privacy Policy](https://policies.google.com/privacy).

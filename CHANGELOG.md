@@ -5,6 +5,7 @@
 ### Added
 
 - A static documentation site at `https://doctorlai.github.io/steemvbs/`, generated from the README with `npm run build:pages` and deployed to GitHub Pages after CI passes on `main`.
+- Google Analytics, through the shared `doctorlai.github.io/ga.js` script, and Google AdSense on the documentation site. Each can be switched off in `site.config.json`, which also sets the AdSense client ID. `PRIVACY.md` describes what Google receives.
 
 ## 0.0.3 - 2026-12-11
 
