@@ -8,4 +8,4 @@ If r Is Nothing Then
 	WScript.Quit 1
 End If
 Set rr = r("result")
-WScript.Echo Replace(rr("base"), " SBD", "") / Replace(rr("quote"), " STEEM", "")
+WScript.Echo SteemIt.ParseAmount(rr("base")) / SteemIt.ParseAmount(rr("quote"))

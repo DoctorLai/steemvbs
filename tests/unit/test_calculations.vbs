@@ -1,6 +1,6 @@
 Option Explicit
 
-Dim client, http, json, account, before, previousLocale, format, util
+Dim client, http, json, account, before, previousLocale, format, util, needle
 Set client = New Steem
 Set http = New FakeHttp
 Set client.Transport = http
@@ -73,7 +73,9 @@ AssertEqual format.Reputation(10), 25, "small reputation"
 AssertEqual format.Reputation(-10), 25, "small negative reputation"
 
 Set util = New Utility
-AssertTrue util.InArray(" bob ", Array("alice", "bob")), "trimmed array membership"
+needle = " bob "
+AssertTrue util.InArray(needle, Array("alice", "bob")), "trimmed array membership"
+AssertEqual needle, " bob ", "array membership keeps the caller's variable"
 AssertFalse util.InArray("bob", Array()), "empty array"
 AssertEqual util.ValidateAccountName(Empty), "Account name should not be empty.", "empty account"
 AssertEqual util.ValidateAccountName("ab.cd"), "Each account segment should be longer.", "short segments"
