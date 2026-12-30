@@ -6,8 +6,7 @@ Set SteemIt = New Steem
 Dim Account
 Set Account = SteemIt.GetAccount("justyy")
 
-' justyy should not be null
-AssertNotNull Account, "Account Null"
+AssertTrue Not Account Is Nothing, "GetAccount: " & SteemIt.GetError
 
 ' voting power should be positive
 AssertTrue Account("voting_power") > 0, "voting power error"

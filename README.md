@@ -223,7 +223,7 @@ Send `"{}"` for appbase `database_api` methods without parameters. When they wer
 | `GetVersion`           | Library version, e.g. `0.0.3`                                                               |
 | `Transport`            | Set-only; replaces MSXML with a compatible synchronous object, or `Nothing` for the default |
 
-Methods that read the account object (account, balance, vesting-share, Steem Power, recovery, and reputation methods) reuse the last account response for the same account, ignoring case. Assigning `Node` or `Transport` clears the caches. Follower, resource-credit, post, chain, and conversion requests are not cached.
+`GetAccount` always sends a request. Other methods that read the account object (account, balance, vesting-share, Steem Power, recovery, and reputation methods) reuse the last account response for the same account, ignoring case. Assigning `Node` or `Transport` clears the caches. Follower, resource-credit, post, chain, and conversion requests are not cached.
 
 Failed HTTP responses report the status and the first 200 characters of the body. RPC errors start with the node's message, followed by the whole error object. A transport set with `Set client.Transport = adapter` must implement `setTimeouts`, `open`, `setRequestHeader`, `send`, `status`, and `responseText`; the offline tests use one. Read methods need no credentials. `Vote` and `Comment` take a private key, which is used only to sign locally.
 
