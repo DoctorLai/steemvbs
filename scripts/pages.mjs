@@ -77,7 +77,9 @@ export function buildPages({
   mkdirSync(output, { recursive: true });
   const path = join(output, "index.html");
   writeFileSync(path, html);
-  copyFileSync(join(source, "site", "style.css"), join(output, "style.css"));
+  for (const file of ["style.css", "sitemap.xml"]) {
+    copyFileSync(join(source, "site", file), join(output, file));
+  }
   return path;
 }
 

@@ -77,7 +77,7 @@ Class Utility
 	End Function
 	
 	' Check value in Array
-	Public Function InArray(needle, haystack)
+	Public Function InArray(ByVal needle, haystack)
 		InArray = False
 		needle = Trim(needle)
 		Dim hay

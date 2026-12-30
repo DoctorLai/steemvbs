@@ -25,4 +25,8 @@ The documentation site at `https://doctorlai.github.io/steemvbs/` is hosted on G
 - **Google Analytics** measures visits. The [shared script](https://doctorlai.github.io/ga.js) from `doctorlai.github.io` loads Google Tag Manager from `www.googletagmanager.com` on HTTPS pages.
 - **Google AdSense** shows ads using Google's script from `pagead2.googlesyndication.com`.
 
-Google may receive your IP address, browser and device details, and the page URL. It may use cookies or similar technologies to measure visits and to deliver, measure, and personalize ads, subject to applicable consent choices. See [how Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites), [Google's advertising privacy information](https://policies.google.com/technologies/ads), and the [Google Privacy Policy](https://policies.google.com/privacy).
+Google may receive your IP address, browser and device details, and the page URL. It may use cookies or similar technologies to measure visits and ad performance. Google and its advertising partners may use cookies to personalize ads based on your previous visits to this site or other sites, subject to applicable consent choices.
+
+You can [opt out of personalized Google ads](https://adssettings.google.com/partnerads) and [manage your choices for other participating ad providers](https://youradchoices.com/control). You may still see non-personalized ads.
+
+See [how Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites), [Google's advertising privacy information](https://policies.google.com/technologies/ads), and the [Google Privacy Policy](https://policies.google.com/privacy).

@@ -3,6 +3,13 @@
 [![CI](https://github.com/doctorlai/steemvbs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doctorlai/steemvbs/actions/workflows/ci.yml)
 [![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fsteemvbs%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&logo=node.js&color=339933)](package.json)
 [![License](https://img.shields.io/github/license/doctorlai/steemvbs)](LICENSE)
+[![Code style: Prettier](https://img.shields.io/badge/code_style-Prettier-f7b93e)](https://prettier.io/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
+
+<details>
+<summary>Repository activity and languages</summary>
+
 [![Stars](https://img.shields.io/github/stars/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/stargazers)
 [![Forks](https://img.shields.io/github/forks/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/forks)
 [![Watchers](https://img.shields.io/github/watchers/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs/watchers)
@@ -13,14 +20,12 @@
 [![Repository size](https://img.shields.io/github/repo-size/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs)
 [![Top language](https://img.shields.io/github/languages/top/doctorlai/steemvbs)](https://github.com/doctorlai/steemvbs)
 [![JavaScript percentage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fsteemvbs%2Fbadges%2Fjavascript.json)](https://github.com/doctorlai/steemvbs/actions/workflows/badges.yml)
-[![Code style: Prettier](https://img.shields.io/badge/code_style-Prettier-f7b93e)](https://prettier.io/)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
-[![Privacy](https://img.shields.io/badge/privacy-no_telemetry-blue)](PRIVACY.md)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/doctorlai/steemvbs)
+
+</details>
 
 A Steem library written in VBScript for Windows Script Host. It reads accounts, wallets, followers, posts, blocks, and witnesses, converts between VESTS and STEEM, and estimates vote values. It can also vote and post: it signs those transactions in VBScript with a posting key and broadcasts them.
 
-[Read the documentation on GitHub Pages](https://doctorlai.github.io/steemvbs/).
+[Read the documentation on GitHub Pages](https://doctorlai.github.io/steemvbs/) | [Ask DeepWiki](https://deepwiki.com/doctorlai/steemvbs)
 
 **Version: 0.0.3 (2026-12-11).** On that date, all 19 integration tests passed against `https://api.steemit.com`. `GetAccount_FollowersMVest` still fails, because its only data source, `steemdb.com`, no longer resolves; its test accepts that error. `Vote` and `Comment` were checked live only with transactions that the node verifies and then rejects ([how](#how-signing-is-tested)), not by publishing from a real account. Node.js is needed only for development tooling.
 
@@ -218,7 +223,7 @@ Send `"{}"` for appbase `database_api` methods without parameters. When they wer
 | `GetVersion`           | Library version, e.g. `0.0.3`                                                               |
 | `Transport`            | Set-only; replaces MSXML with a compatible synchronous object, or `Nothing` for the default |
 
-Methods that read the account object (account, balance, vesting-share, Steem Power, recovery, and reputation methods) reuse the last account response for the same account, ignoring case. Assigning `Node` or `Transport` clears the caches. Follower, resource-credit, post, chain, and conversion requests are not cached.
+`GetAccount` always sends a request. Other methods that read the account object (account, balance, vesting-share, Steem Power, recovery, and reputation methods) reuse the last account response for the same account, ignoring case. Assigning `Node` or `Transport` clears the caches. Follower, resource-credit, post, chain, and conversion requests are not cached.
 
 Failed HTTP responses report the status and the first 200 characters of the body. RPC errors start with the node's message, followed by the whole error object. A transport set with `Set client.Transport = adapter` must implement `setTimeouts`, `open`, `setRequestHeader`, `send`, `status`, and `responseText`; the offline tests use one. Read methods need no credentials. `Vote` and `Comment` take a private key, which is used only to sign locally.
 
