@@ -88,8 +88,12 @@ test("renders README Markdown with working section, repository, and image links"
   assert.doesNotMatch(html, /<!-- README -->/);
   assert.deepEqual(readdirSync(options.output).sort(), [
     "index.html",
+    "sitemap.xml",
     "style.css",
   ]);
+  const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
+  const sitemap = readFileSync(join(options.output, "sitemap.xml"), "utf8");
+  assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
   assert.equal(readFileSync(buildPages(options), "utf8"), html);
 });
 
